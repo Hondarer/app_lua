@@ -125,6 +125,8 @@ EXPECT_CALL(mock_lua, lua_app_luaL_newstate(_, _, _)).WillOnce(Return(nullptr));
 
 Lua ヘッダーでマクロとして提供される API は、展開後に呼び出される関数をモックしてください。
 
+Table: Lua API マクロと展開先関数
+
 | マクロ | 展開先 |
 |---|---|
 | `lua_app_lua_pop` | `lua_app_lua_settop` |
@@ -138,8 +140,6 @@ Lua ヘッダーでマクロとして提供される API は、展開後に呼�
 | `lua_app_luaL_dostring` | `lua_app_luaL_loadstring` と `lua_app_lua_pcallk` |
 | `lua_app_luaL_dofile` | `lua_app_luaL_loadfilex` と `lua_app_lua_pcallk` |
 | `lua_app_luaL_opt` | `lua_app_lua_type` による判定と、引数で受け取った関数 |
-
-Table: Lua API マクロと展開先関数
 
 `lua_getextraspace` と `lua_app_luaL_addchar` などの Buffer マクロは、`lua_State` や `luaL_Buffer` の領域を直接操作します。  
 偽ポインターを返す場合は、これらのマクロを使わないか、実オブジェクトを用意してください。
