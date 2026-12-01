@@ -79,12 +79,18 @@ TEST(mockLuaTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     // Pre-Assert
     EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
                                              StrEq("namespace_test_direct_call"), nullptr))
-        .WillOnce(Return(3)); // [Pre-Assert確認_正常系] - C 呼び出し元の情報を伴って lua_app_lua_gettop を呼び出す。
+        .WillOnce(Return(
+            3)); // [Pre-Assert確認_正常系] - C 呼び出し元のファイル名、行番号、関数名 "namespace_test_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
+                 // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
     EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
                                              StrEq("namespace_test_cpp_direct_call"), nullptr))
-        .WillOnce(Return(3)); // [Pre-Assert確認_正常系] - C++ 呼び出し元の情報を伴って lua_app_lua_gettop を呼び出す。
+        .WillOnce(Return(
+            3)); // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
+                 // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
     EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq("<unknown>"), 0, StrEq("<unknown>"), nullptr))
-        .WillOnce(Return(7)); // [Pre-Assert確認_正常系] - 関数ポインター経由の取得不能値を受け取る。
+        .WillOnce(Return(
+            7)); // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
+                 // [Pre-Assert手順] - lua_app_lua_gettop() から 7 を返す。
 
     // Act
     const int direct_result = namespace_test_direct_call(nullptr);
@@ -187,7 +193,9 @@ TEST(mockLuaTest, preserves_variadic_caller_information)
     EXPECT_CALL(mock,
                 lua_app_lua_gc(::testing::StrEq(namespace_test_caller_file()), namespace_test_variadic_line(),
                                ::testing::StrEq("namespace_test_variadic_call"), nullptr, LUA_GCCOUNT, ::testing::_))
-        .WillOnce(::testing::Return(17)); // [Pre-Assert確認_正常系] - 可変長引数の入口が呼び出し元を維持すること。
+        .WillOnce(::testing::Return(
+            17)); // [Pre-Assert確認_正常系] - 呼び出し元のファイル名、行番号、関数名 "namespace_test_variadic_call"、nullptr、LUA_GCCOUNT を指定して lua_app_lua_gc() が 1 回呼び出されること。(可変長引数の入口が呼び出し元の情報を維持することの確認)
+                  // [Pre-Assert手順] - lua_app_lua_gc() から 17 を返す。
 
     // Act / Assert
     EXPECT_EQ(17, namespace_test_variadic_call()); // [確認_正常系] - 設定した戻り値を返すこと。
