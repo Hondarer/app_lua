@@ -11,6 +11,8 @@
     #error MOCK_LUA_VOID must be defined before including mock_lua_api_table.h
 #endif
 
+/* API 表は 1 行に 1 つの API を並べる表のため、clang-format の折り返しの対象から外す。 */
+/* clang-format off */
 MOCK_LUA_VOID(void, luaL_addgsub, lua_app_luaL_addgsub, (luaL_Buffer * b, const char *s, const char *p, const char *r), (b, s, p, r), (const char *caller_file, int caller_line, const char *caller_function, luaL_Buffer * b, const char *s, const char *p, const char *r), (caller_file, caller_line, caller_function, b, s, p, r), (_, _, _, _, _, _, _))
 MOCK_LUA_VOID(void, luaL_addlstring, lua_app_luaL_addlstring, (luaL_Buffer * B, const char *s, size_t l), (B, s, l), (const char *caller_file, int caller_line, const char *caller_function, luaL_Buffer * B, const char *s, size_t l), (caller_file, caller_line, caller_function, B, s, l), (_, _, _, _, _, _))
 MOCK_LUA_VOID(void, luaL_addstring, lua_app_luaL_addstring, (luaL_Buffer * B, const char *s), (B, s), (const char *caller_file, int caller_line, const char *caller_function, luaL_Buffer * B, const char *s), (caller_file, caller_line, caller_function, B, s), (_, _, _, _, _))
@@ -164,3 +166,4 @@ MOCK_LUA_RET(int, luaopen_package, lua_app_luaopen_package, (lua_State * L), (L)
 MOCK_LUA_RET(int, luaopen_string, lua_app_luaopen_string, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
 MOCK_LUA_RET(int, luaopen_table, lua_app_luaopen_table, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
 MOCK_LUA_RET(int, luaopen_utf8, lua_app_luaopen_utf8, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
+/* clang-format on */
