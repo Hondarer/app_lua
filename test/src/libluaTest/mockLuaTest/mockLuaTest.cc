@@ -59,9 +59,9 @@ TEST(mockLuaTest, overrides_result)
         reinterpret_cast<lua_State *>(1); // [状態] - モックの戻り値とするダミーの lua_State を用意する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_lua, lua_app_luaL_newstate(_, _, _))
-        .WillOnce(Return(expected)); // [Pre-Assert確認_正常系] - lua_app_luaL_newstate() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - lua_app_luaL_newstate() から expected を返す。
+    // [Pre-Assert確認_正常系] - lua_app_luaL_newstate() が 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_luaL_newstate() から expected を返す。
+    EXPECT_CALL(mock_lua, lua_app_luaL_newstate(_, _, _)).WillOnce(Return(expected));
 
     // Act
     lua_State *actual =
@@ -77,20 +77,19 @@ TEST(mockLuaTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     NiceMock<Mock_lua> mock_lua;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - C 呼び出し元のファイル名、行番号、関数名 "namespace_test_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
     EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
                                              StrEq("namespace_test_direct_call"), nullptr))
-        .WillOnce(Return(
-            3)); // [Pre-Assert確認_正常系] - C 呼び出し元のファイル名、行番号、関数名 "namespace_test_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
-                 // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
+        .WillOnce(Return(3));
+    // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
     EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
                                              StrEq("namespace_test_cpp_direct_call"), nullptr))
-        .WillOnce(Return(
-            3)); // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。
-                 // [Pre-Assert手順] - lua_app_lua_gettop() から 3 を返す。
-    EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq("<unknown>"), 0, StrEq("<unknown>"), nullptr))
-        .WillOnce(Return(
-            7)); // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
-                 // [Pre-Assert手順] - lua_app_lua_gettop() から 7 を返す。
+        .WillOnce(Return(3));
+    // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、nullptr を指定して lua_app_lua_gettop() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
+    // [Pre-Assert手順] - lua_app_lua_gettop() から 7 を返す。
+    EXPECT_CALL(mock_lua, lua_app_lua_gettop(StrEq("<unknown>"), 0, StrEq("<unknown>"), nullptr)).WillOnce(Return(7));
 
     // Act
     const int direct_result = namespace_test_direct_call(nullptr);
@@ -132,10 +131,9 @@ TEST(mockLuaTest, overrides_variadic_gc_result)
     lua_State *state = reinterpret_cast<lua_State *>(1); // [状態] - モック呼び出し用のダミーの lua_State を用意する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_lua, lua_app_lua_gc(_, _, _, state, LUA_GCCOUNT, _))
-        .WillOnce(Return(
-            123)); // [Pre-Assert確認_正常系] - lua_app_lua_gc() が state、LUA_GCCOUNT を指定して 1 回呼び出されること。
-                   // [Pre-Assert手順] - lua_app_lua_gc() から 123 を返す。
+    // [Pre-Assert確認_正常系] - lua_app_lua_gc() が state、LUA_GCCOUNT を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_lua_gc() から 123 を返す。
+    EXPECT_CALL(mock_lua, lua_app_lua_gc(_, _, _, state, LUA_GCCOUNT, _)).WillOnce(Return(123));
 
     // Act
     int actual =
@@ -154,20 +152,18 @@ TEST(mockLuaTest, isolates_calls_without_real_state)
     const char *expected = "value";                      // [状態] - モックの戻り値とする文字列を用意する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_lua, lua_app_luaL_newstate(_, _, _))
-        .WillOnce(Return(state)); // [Pre-Assert確認_正常系] - lua_app_luaL_newstate() が 1 回呼び出されること。
-                                  // [Pre-Assert手順] - lua_app_luaL_newstate() から state を返す。
-    EXPECT_CALL(mock_lua, lua_app_lua_getglobal(_, _, _, state, StrEq("name")))
-        .WillOnce(Return(
-            LUA_TSTRING)); // [Pre-Assert確認_正常系] - lua_app_lua_getglobal() が state、"name" と等しい文字列を指定して 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - lua_app_luaL_newstate() が 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_luaL_newstate() から state を返す。
+    EXPECT_CALL(mock_lua, lua_app_luaL_newstate(_, _, _)).WillOnce(Return(state));
+    // [Pre-Assert確認_正常系] - lua_app_lua_getglobal() が state、"name" と等しい文字列を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - lua_app_lua_getglobal() から LUA_TSTRING を返す。
-    EXPECT_CALL(mock_lua, lua_app_lua_tolstring(_, _, _, state, -1, nullptr))
-        .WillOnce(Return(
-            expected)); // [Pre-Assert確認_正常系] - lua_app_lua_tolstring() が state、-1、nullptr を指定して 1 回呼び出されること。
-                        // [Pre-Assert手順] - lua_app_lua_tolstring() から expected を返す。
-    EXPECT_CALL(mock_lua, lua_app_lua_close(_, _, _, state))
-        .WillOnce(Return()); // [Pre-Assert確認_正常系] - lua_app_lua_close() が state を指定して 1 回呼び出されること。
-                             // [Pre-Assert手順] - lua_app_lua_close() から戻る。
+    EXPECT_CALL(mock_lua, lua_app_lua_getglobal(_, _, _, state, StrEq("name"))).WillOnce(Return(LUA_TSTRING));
+    // [Pre-Assert確認_正常系] - lua_app_lua_tolstring() が state、-1、nullptr を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_lua_tolstring() から expected を返す。
+    EXPECT_CALL(mock_lua, lua_app_lua_tolstring(_, _, _, state, -1, nullptr)).WillOnce(Return(expected));
+    // [Pre-Assert確認_正常系] - lua_app_lua_close() が state を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - lua_app_lua_close() から戻る。
+    EXPECT_CALL(mock_lua, lua_app_lua_close(_, _, _, state)).WillOnce(Return());
 
     // Act
     lua_State *actual = lua_app_luaL_newstate(); // [手順] - lua_app_luaL_newstate() を呼び出す。
@@ -190,12 +186,12 @@ TEST(mockLuaTest, preserves_variadic_caller_information)
     ::testing::NiceMock<Mock_lua> mock;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - 呼び出し元のファイル名、行番号、関数名 "namespace_test_variadic_call"、nullptr、LUA_GCCOUNT を指定して lua_app_lua_gc() が 1 回呼び出されること。(可変長引数の入口が呼び出し元の情報を維持することの確認)
+    // [Pre-Assert手順] - lua_app_lua_gc() から 17 を返す。
     EXPECT_CALL(mock,
                 lua_app_lua_gc(::testing::StrEq(namespace_test_caller_file()), namespace_test_variadic_line(),
                                ::testing::StrEq("namespace_test_variadic_call"), nullptr, LUA_GCCOUNT, ::testing::_))
-        .WillOnce(::testing::Return(
-            17)); // [Pre-Assert確認_正常系] - 呼び出し元のファイル名、行番号、関数名 "namespace_test_variadic_call"、nullptr、LUA_GCCOUNT を指定して lua_app_lua_gc() が 1 回呼び出されること。(可変長引数の入口が呼び出し元の情報を維持することの確認)
-                  // [Pre-Assert手順] - lua_app_lua_gc() から 17 を返す。
+        .WillOnce(::testing::Return(17));
 
     // Act / Assert
     EXPECT_EQ(17, namespace_test_variadic_call()); // [確認_正常系] - 設定した戻り値を返すこと。
