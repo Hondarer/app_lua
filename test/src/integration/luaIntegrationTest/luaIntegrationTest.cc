@@ -2,12 +2,12 @@
 
 #include <lua.hpp>
 
-class luaTest : public Test
+class luaIntegrationTest : public Test
 {
 };
 
 // dostring が式の評価結果を返すことの確認
-TEST_F(luaTest, dostring_returns_evaluated_expression)
+TEST_F(luaIntegrationTest, dostring_returns_evaluated_expression)
 {
     // Arrange
     lua_State *L = lua_app_luaL_newstate(); // [状態] - 新しい lua_State を用意する。
@@ -32,7 +32,7 @@ TEST_F(luaTest, dostring_returns_evaluated_expression)
 }
 
 // 不正な構文の loadstring がエラーを返すことの確認
-TEST_F(luaTest, loadstring_invalid_syntax_returns_error)
+TEST_F(luaIntegrationTest, loadstring_invalid_syntax_returns_error)
 {
     // Arrange
     lua_State *L = lua_app_luaL_newstate(); // [状態] - 新しい lua_State を用意する。
@@ -57,7 +57,7 @@ TEST_F(luaTest, loadstring_invalid_syntax_returns_error)
 }
 
 // グローバル変数の設定と更新が一連で成功することの確認
-TEST_F(luaTest, global_variable_roundtrip)
+TEST_F(luaIntegrationTest, global_variable_roundtrip)
 {
     // Arrange
     lua_State *L = lua_app_luaL_newstate(); // [状態] - 新しい lua_State を用意し、グローバル変数を設定する。

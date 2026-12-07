@@ -30,7 +30,7 @@ Lua を利用するプログラムの単体テスト向けに、Google Mock 対�
 
 `lua` コマンドは行編集オプション (`LUA_USE_READLINE`) を定義しない最小構成でビルドしており、`readline`/`editline` 等の外部ライブラリには依存しません。Linux ビルドでは、Lua 公式ビルドの `linux` ターゲットに合わせて `LUA_USE_LINUX` を定義しています。
 
-C++ から利用する場合は、`lua.h` に `extern "C"` 宣言が含まれていないため、個別ヘッダーではなく `<lua.hpp>` を include してください (`test/src/cmd/luaTest/` を参照)。
+C++ から利用する場合は、`lua.h` に `extern "C"` 宣言が含まれていないため、個別ヘッダーではなく `<lua.hpp>` を include してください (`test/src/integration/luaIntegrationTest/` を参照)。
 
 本体が公開する `luaopen_*` 関数にも `lua_app_` を付けますが、外部 C モジュールの入口を探す `luaopen_<モジュール名>` の規則は維持します。  
 本体の API を直接使う外部モジュールは、このワークスペースのヘッダーとライブラリで再ビルドしてください。
@@ -77,7 +77,7 @@ Lua 本体は MIT License です。単体の `LICENSE` ファイルはアーカ�
 ## サンプルとテスト
 
 - `prod/src/cmd/lua/` : `lua.c` (生成物) から構築する公式インタープリター
-- `test/src/cmd/luaTest/` : 動作テスト
+- `test/src/integration/luaIntegrationTest/` : 動作テスト
 - `test/src/libluaTest/mockLuaTest/` : Lua API モックの動作テスト
 - `test/src/libluaTest/exportTest/` : API 表、IDENT manifest、実ライブラリの全エクスポートが一致することを検出するテスト
 
