@@ -89,10 +89,10 @@ const char *invoke_lua_pushfstring(const char *caller_file, const int caller_lin
                                    lua_State *state, const char *format, va_list args)
 {
     const char *return_value;
-    if (_mock_lua != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
         return_value =
-            _mock_lua->lua_app_lua_pushfstring(caller_file, caller_line, caller_function, state, format, args);
+            mock_call->lua_app_lua_pushfstring(caller_file, caller_line, caller_function, state, format, args);
     }
     else
     {
@@ -107,9 +107,9 @@ int invoke_lua_gc(const char *caller_file, const int caller_line, const char *ca
                   int operation, va_list args)
 {
     int return_value;
-    if (_mock_lua != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
-        return_value = _mock_lua->lua_app_lua_gc(caller_file, caller_line, caller_function, state, operation, args);
+        return_value = mock_call->lua_app_lua_gc(caller_file, caller_line, caller_function, state, operation, args);
     }
     else
     {
@@ -122,17 +122,13 @@ int invoke_lua_gc(const char *caller_file, const int caller_line, const char *ca
 int invoke_luaL_error(const char *caller_file, const int caller_line, const char *caller_function, lua_State *state,
                       const char *format, va_list args)
 {
-    int return_value;
-    if (_mock_lua != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
-        return_value = _mock_lua->lua_app_luaL_error(caller_file, caller_line, caller_function, state, format, args);
+        (void)mock_call->lua_app_luaL_error(caller_file, caller_line, caller_function, state, format, args);
     }
-    else
-    {
-        return_value = delegate_real_lua_app_luaL_error(caller_file, caller_line, caller_function, state, format, args);
-    }
-    trace_result("lua_app_luaL_error", caller_file, caller_line, caller_function, return_value);
-    return return_value;
+
+    // 実体は longjmp で戻らないため、ガードを解放してから呼ぶ。
+    return delegate_real_lua_app_luaL_error(caller_file, caller_line, caller_function, state, format, args);
 }
 
 extern "C" const char *mock_lua_app_lua_pushfstring_variadic(const char *caller_file, const int caller_line,

@@ -59,8 +59,7 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
 
 #define MOCK_LUA_EXPAND(...) __VA_ARGS__
 
-#define MOCK_LUA_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
-                     matchers) \
+#define MOCK_LUA_RETURN_IMPL(return_type, api_name, parameters, arguments, mock_parameters, mock_arguments) \
     return_type delegate_real_##api_name mock_parameters \
     { \
         (void)caller_file; \
@@ -76,16 +75,33 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
         const int caller_line = 0; \
         const char *caller_function = "<unknown>"; \
         return mock_##api_name mock_arguments; \
-    } \
+    }
+
+#define MOCK_LUA_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                     matchers) \
+    MOCK_LUA_RETURN_IMPL(return_type, api_name, parameters, arguments, mock_parameters, mock_arguments) \
     extern "C" return_type mock_##api_name mock_parameters \
     { \
         return_type return_value; \
-        if (_mock_lua != nullptr) \
-            return_value = _mock_lua->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call) \
+            return_value = mock_call->api_name mock_arguments; \
         else \
             return_value = delegate_real_##api_name mock_arguments; \
         trace_result(#api_name, caller_file, caller_line, caller_function, return_value); \
         return return_value; \
+    }
+
+#define MOCK_LUA_NORETURN(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                          matchers) \
+    MOCK_LUA_RETURN_IMPL(return_type, api_name, parameters, arguments, mock_parameters, mock_arguments) \
+    extern "C" return_type mock_##api_name mock_parameters \
+    { \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call) \
+        { \
+            (void)mock_call->api_name mock_arguments; \
+        } \
+        /* 実体は longjmp で戻らないため、ガードを解放してから呼ぶ。 */ \
+        return delegate_real_##api_name mock_arguments; \
     }
 
 #define MOCK_LUA_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
@@ -108,8 +124,8 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
     } \
     extern "C" return_type mock_##api_name mock_parameters \
     { \
-        if (_mock_lua != nullptr) \
-            _mock_lua->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call) \
+            mock_call->api_name mock_arguments; \
         else \
             delegate_real_##api_name mock_arguments; \
         trace_void(#api_name, caller_file, caller_line, caller_function); \
@@ -117,8 +133,10 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
 
 #include <mock_lua_api_table.h>
 
+#undef MOCK_LUA_NORETURN
 #undef MOCK_LUA_VOID
 #undef MOCK_LUA_RET
+#undef MOCK_LUA_RETURN_IMPL
 #undef MOCK_LUA_EXPAND
 #undef MOCK_LUA_IMPL
 
@@ -130,14 +148,18 @@ Mock_lua::Mock_lua()
 #define MOCK_LUA_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
                       matchers) \
     ON_CALL(*this, api_name matchers).WillByDefault(Invoke(delegate_real_##api_name));
+#define MOCK_LUA_NORETURN(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                          matchers) \
+    ON_CALL(*this, api_name matchers).WillByDefault(Return(0));
 #include <mock_lua_api_table.h>
+#undef MOCK_LUA_NORETURN
 #undef MOCK_LUA_VOID
 #undef MOCK_LUA_RET
 
     ON_CALL(*this, lua_app_lua_pushfstring(_, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_lua_app_lua_pushfstring));
     ON_CALL(*this, lua_app_lua_gc(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_lua_app_lua_gc));
-    ON_CALL(*this, lua_app_luaL_error(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_lua_app_luaL_error));
+    ON_CALL(*this, lua_app_luaL_error(_, _, _, _, _, _)).WillByDefault(Return(0));
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_lua);
 }
 

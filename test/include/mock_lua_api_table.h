@@ -2,6 +2,8 @@
  *
  * このヘッダーは意図的に include guard を持たない。インクルード元で
  * MOCK_LUA_RET と MOCK_LUA_VOID を定義し、宣言、実装、テストを同じ一覧から生成する。
+ * 実体が戻らない関数 (lua_error) は MOCK_LUA_NORETURN で書く。インクルード元が
+ * MOCK_LUA_NORETURN を定義しない場合は、MOCK_LUA_RET と同じに扱う。
  */
 
 #ifndef MOCK_LUA_RET
@@ -9,6 +11,10 @@
 #endif
 #ifndef MOCK_LUA_VOID
     #error MOCK_LUA_VOID must be defined before including mock_lua_api_table.h
+#endif
+#ifndef MOCK_LUA_NORETURN
+    #define MOCK_LUA_NORETURN MOCK_LUA_RET
+    #define MOCK_LUA_NORETURN_FALLBACK
 #endif
 
 /* API 表は 1 行に 1 つの API を並べる表のため、clang-format の折り返しの対象から外す。 */
@@ -73,7 +79,7 @@ MOCK_LUA_VOID(void, lua_concat, lua_app_lua_concat, (lua_State * L, int n), (L, 
 MOCK_LUA_VOID(void, lua_copy, lua_app_lua_copy, (lua_State * L, int fromidx, int toidx), (L, fromidx, toidx), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, int fromidx, int toidx), (caller_file, caller_line, caller_function, L, fromidx, toidx), (_, _, _, _, _, _))
 MOCK_LUA_VOID(void, lua_createtable, lua_app_lua_createtable, (lua_State * L, int narr, int nrec), (L, narr, nrec), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, int narr, int nrec), (caller_file, caller_line, caller_function, L, narr, nrec), (_, _, _, _, _, _))
 MOCK_LUA_RET(int, lua_dump, lua_app_lua_dump, (lua_State * L, lua_Writer writer, void *data, int strip), (L, writer, data, strip), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, lua_Writer writer, void *data, int strip), (caller_file, caller_line, caller_function, L, writer, data, strip), (_, _, _, _, _, _, _))
-MOCK_LUA_RET(int, lua_error, lua_app_lua_error, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
+MOCK_LUA_NORETURN(int, lua_error, lua_app_lua_error, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
 MOCK_LUA_RET(lua_Alloc, lua_getallocf, lua_app_lua_getallocf, (lua_State * L, void **ud), (L, ud), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, void **ud), (caller_file, caller_line, caller_function, L, ud), (_, _, _, _, _))
 MOCK_LUA_RET(int, lua_getfield, lua_app_lua_getfield, (lua_State * L, int idx, const char *k), (L, idx, k), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, int idx, const char *k), (caller_file, caller_line, caller_function, L, idx, k), (_, _, _, _, _, _))
 MOCK_LUA_RET(int, lua_getglobal, lua_app_lua_getglobal, (lua_State * L, const char *name), (L, name), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L, const char *name), (caller_file, caller_line, caller_function, L, name), (_, _, _, _, _))
@@ -166,4 +172,8 @@ MOCK_LUA_RET(int, luaopen_package, lua_app_luaopen_package, (lua_State * L), (L)
 MOCK_LUA_RET(int, luaopen_string, lua_app_luaopen_string, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
 MOCK_LUA_RET(int, luaopen_table, lua_app_luaopen_table, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
 MOCK_LUA_RET(int, luaopen_utf8, lua_app_luaopen_utf8, (lua_State * L), (L), (const char *caller_file, int caller_line, const char *caller_function, lua_State * L), (caller_file, caller_line, caller_function, L), (_, _, _, _))
+#ifdef MOCK_LUA_NORETURN_FALLBACK
+    #undef MOCK_LUA_NORETURN
+    #undef MOCK_LUA_NORETURN_FALLBACK
+#endif
 /* clang-format on */
