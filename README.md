@@ -41,8 +41,8 @@ C++ から利用する場合は、`lua.h` に `extern "C"` 宣言が含まれて
 `app/lua/packages/` に、次の手順で取得した tar.gz を 1 つだけ配置してください。
 
 ```sh
-curl -L -o app/lua/packages/lua-5.5.0.tar.gz \
-  https://www.lua.org/ftp/lua-5.5.0.tar.gz
+curl -L -o app/lua/packages/lua-5.5.1.tar.gz \
+  https://www.lua.org/ftp/lua-5.5.1.tar.gz
 ```
 
 最新版は [https://www.lua.org/download.html](https://www.lua.org/download.html) でも確認できます。
