@@ -1,11 +1,10 @@
 #define MOCK_LUA_DISABLE_CALLER_INJECTION
 #include <mock_lua.h>
 #undef MOCK_LUA_DISABLE_CALLER_INJECTION
+#include <mock_trace.h>
 
 #include <cstdarg>
 #include <cstddef>
-#include <cstdio>
-#include <type_traits>
 
 namespace
 {
@@ -16,33 +15,6 @@ lua_gc_fn resolve_lua_gc()
 {
     static lua_gc_fn real_fn = reinterpret_cast<lua_gc_fn>(resolveSharedSymbolOrExit(kLibLuaName, "lua_app_lua_gc"));
     return real_fn;
-}
-
-template <typename T>
-void trace_result(const char *func, const char *caller_file, const int caller_line, const char *caller_function,
-                  const T value)
-{
-    if (getTraceLevel() <= TRACE_NONE)
-    {
-        return;
-    }
-
-    std::printf("  > %s (%s:%d %s)", func, caller_file, caller_line, caller_function);
-    if (getTraceLevel() >= TRACE_DETAIL)
-    {
-        if constexpr (std::is_pointer_v<T>)
-        {
-            std::printf(" -> 0x%p\n", (const void *)value);
-        }
-        else
-        {
-            std::printf(" -> %lld\n", (long long)value);
-        }
-    }
-    else
-    {
-        std::printf("\n");
-    }
 }
 
 } // namespace
@@ -88,6 +60,8 @@ int delegate_real_lua_app_luaL_error(const char *caller_file, const int caller_l
 const char *invoke_lua_pushfstring(const char *caller_file, const int caller_line, const char *caller_function,
                                    lua_State *state, const char *format, va_list args)
 {
+    const testfw::MockTrace trace = testfw::MockTraceFunction("lua_app_lua_pushfstring")
+                                        .withCaller(caller_file, caller_line, caller_function, state, format);
     const char *return_value;
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
@@ -99,13 +73,15 @@ const char *invoke_lua_pushfstring(const char *caller_file, const int caller_lin
         return_value =
             delegate_real_lua_app_lua_pushfstring(caller_file, caller_line, caller_function, state, format, args);
     }
-    trace_result("lua_app_lua_pushfstring", caller_file, caller_line, caller_function, return_value);
+    trace.finish(return_value);
     return return_value;
 }
 
 int invoke_lua_gc(const char *caller_file, const int caller_line, const char *caller_function, lua_State *state,
                   int operation, va_list args)
 {
+    const testfw::MockTrace trace = testfw::MockTraceFunction("lua_app_lua_gc")
+                                        .withCaller(caller_file, caller_line, caller_function, state, operation);
     int return_value;
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
@@ -115,13 +91,18 @@ int invoke_lua_gc(const char *caller_file, const int caller_line, const char *ca
     {
         return_value = delegate_real_lua_app_lua_gc(caller_file, caller_line, caller_function, state, operation, args);
     }
-    trace_result("lua_app_lua_gc", caller_file, caller_line, caller_function, return_value);
+    trace.finish(return_value);
     return return_value;
 }
 
 int invoke_luaL_error(const char *caller_file, const int caller_line, const char *caller_function, lua_State *state,
                       const char *format, va_list args)
 {
+    // 呼び出しから戻らないため、先に記録する。
+    testfw::MockTraceFunction("lua_app_luaL_error")
+        .withCaller(caller_file, caller_line, caller_function, state, format)
+        .finish();
+
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_lua); mock_call)
     {
         (void)mock_call->lua_app_luaL_error(caller_file, caller_line, caller_function, state, format, args);
