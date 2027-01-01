@@ -21,8 +21,10 @@ TEST_F(luaIntegrationTest, dostring_returns_evaluated_expression)
 
     // Assert
     ASSERT_EQ(LUA_OK, status); // [確認_正常系] - lua_app_luaL_dostring() の戻り値が LUA_OK であること。
+
     // [確認_正常系] - スタック トップに対する lua_app_lua_isinteger() の戻り値が true であること。
     ASSERT_TRUE(lua_app_lua_isinteger(L, -1));
+
     // [確認_正常系] - スタック トップに対する lua_app_lua_tointeger() の戻り値が 2 であること。
     EXPECT_EQ(2, lua_app_lua_tointeger(L, -1));
 
@@ -45,6 +47,7 @@ TEST_F(luaIntegrationTest, loadstring_invalid_syntax_returns_error)
 
     // Assert
     EXPECT_EQ(LUA_ERRSYNTAX, status); // [確認_異常系] - lua_app_luaL_loadstring() の戻り値が LUA_ERRSYNTAX であること。
+
     // [確認_異常系] - スタック トップに対する lua_app_lua_tostring() の戻り値が nullptr 以外であること。(エラー メッセージが積まれることの確認)
     EXPECT_NE(nullptr, lua_app_lua_tostring(L, -1));
 
@@ -63,17 +66,22 @@ TEST_F(luaIntegrationTest, global_variable_roundtrip)
 
     // Act
     lua_app_lua_pushinteger(L, 42); // [手順] - 整数値 42 を指定して lua_app_lua_pushinteger() を呼び出す。
+
     // [手順] - グローバル変数 "answer" を指定して lua_app_lua_setglobal() を呼び出す。
     lua_app_lua_setglobal(L, "answer");
+
     // [手順] - グローバル変数 answer を 1 加算するスクリプトを指定して lua_app_luaL_dostring() を呼び出す。
     int status = lua_app_luaL_dostring(L, "answer = answer + 1");
+
     // [手順] - グローバル変数 "answer" を指定して lua_app_lua_getglobal() を呼び出す。
     lua_app_lua_getglobal(L, "answer");
 
     // Assert
     ASSERT_EQ(LUA_OK, status); // [確認_正常系] - lua_app_luaL_dostring() の戻り値が LUA_OK であること。
+
     // [確認_正常系] - スタック トップに対する lua_app_lua_isinteger() の戻り値が true であること。
     ASSERT_TRUE(lua_app_lua_isinteger(L, -1));
+
     // [確認_正常系] - スタック トップに対する lua_app_lua_tointeger() の戻り値が 43 であること。(グローバル変数 answer が 42 に 1 を加算した値であることの確認)
     EXPECT_EQ(43, lua_app_lua_tointeger(L, -1));
 
